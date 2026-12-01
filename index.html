@@ -79,6 +79,42 @@
           </div>
         </section>
 
+        <section class="panel panel-prerequisitos" aria-labelledby="prerequisitos-titulo">
+          <h2 id="prerequisitos-titulo">Pré-requisitos</h2>
+          <form id="pre-requisito-form">
+            <p
+              id="mensagem-pre-requisito"
+              class="status"
+              role="status"
+              aria-live="polite"
+            ></p>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="pre-requisito-disciplina">Disciplina dependente</label>
+                <select id="pre-requisito-disciplina" required disabled>
+                  <option value="">Cadastre disciplinas primeiro</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="pre-requisito-selecao">Pré-requisito</label>
+                <select id="pre-requisito-selecao" required disabled>
+                  <option value="">Selecione uma disciplina primeiro</option>
+                </select>
+              </div>
+            </div>
+            <button
+              id="adicionar-pre-requisito"
+              class="button button-primary"
+              type="submit"
+              disabled
+            >
+              Adicionar pré-requisito
+            </button>
+          </form>
+
+          <div id="lista-prerequisitos" class="prerequisitos-lista"></div>
+        </section>
+
         <section class="panel panel-grafo" aria-labelledby="grafo-titulo">
           <h2 id="grafo-titulo">Visualização do grafo</h2>
           <div id="grafo-container" class="grafo-container">

@@ -100,9 +100,30 @@ input {
   font: inherit;
 }
 
+select {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.75rem;
+  color: #0f172a;
+  background: #ffffff;
+  font: inherit;
+}
+
 input:focus {
   outline: 3px solid rgb(99 102 241 / 15%);
   border-color: #6366f1;
+}
+
+select:focus {
+  outline: 3px solid rgb(99 102 241 / 15%);
+  border-color: #6366f1;
+}
+
+select:disabled,
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .button {
@@ -179,6 +200,41 @@ input:focus {
   display: flex;
   flex-shrink: 0;
   gap: 0.5rem;
+}
+
+.panel-prerequisitos {
+  grid-column: 1 / -1;
+}
+
+.prerequisitos-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.prerequisito-grupo {
+  padding: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.prerequisito-itens {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prerequisito-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: #475569;
+  font-size: 0.9rem;
 }
 
 .button-small {

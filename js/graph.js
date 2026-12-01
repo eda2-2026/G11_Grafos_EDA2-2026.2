@@ -63,6 +63,44 @@ class Grafo {
     }
   }
 
+  adicionarPreRequisito(idDisciplina, idPreRequisito) {
+    this.validarExistenciaDisciplina(idDisciplina);
+    this.validarExistenciaDisciplina(idPreRequisito);
+
+    if (idDisciplina === idPreRequisito) {
+      throw new Error("Uma disciplina não pode ser pré-requisito dela mesma.");
+    }
+
+    const dependentes = this.adjacencias.get(idPreRequisito);
+    if (dependentes.has(idDisciplina)) {
+      throw new Error("Esse pré-requisito já está cadastrado.");
+    }
+
+    dependentes.add(idDisciplina);
+  }
+
+  removerPreRequisito(idDisciplina, idPreRequisito) {
+    this.validarExistenciaDisciplina(idDisciplina);
+    this.validarExistenciaDisciplina(idPreRequisito);
+
+    const removido = this.adjacencias.get(idPreRequisito).delete(idDisciplina);
+    if (!removido) {
+      throw new Error("Esse pré-requisito não está cadastrado.");
+    }
+  }
+
+  listarPreRequisitos(idDisciplina) {
+    this.validarExistenciaDisciplina(idDisciplina);
+
+    const preRequisitos = [];
+    for (const [idPreRequisito, dependentes] of this.adjacencias) {
+      if (dependentes.has(idDisciplina)) {
+        preRequisitos.push({ ...this.disciplinas.get(idPreRequisito) });
+      }
+    }
+    return preRequisitos;
+  }
+
   obterDisciplina(id) {
     const disciplina = this.disciplinas.get(id);
     return disciplina ? { ...disciplina } : null;
@@ -87,6 +125,12 @@ class Grafo {
       ) {
         throw new Error("Já existe uma disciplina com esse código.");
       }
+    }
+  }
+
+  validarExistenciaDisciplina(id) {
+    if (!this.disciplinas.has(id)) {
+      throw new Error("A disciplina selecionada não foi encontrada.");
     }
   }
 }

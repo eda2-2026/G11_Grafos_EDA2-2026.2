@@ -71,3 +71,44 @@ test("valida nome e período e exclui disciplinas", () => {
   assert.equal(grafo.obterDisciplina(criada.id), null);
   assert.equal(grafo.listarDisciplinas().length, 0);
 });
+
+test("cadastra e lista pré-requisitos no sentido correto", () => {
+  const grafo = new Grafo();
+  const fundamentos = grafo.adicionarDisciplina({ nome: "Fundamentos" });
+  const algoritmos = grafo.adicionarDisciplina({ nome: "Algoritmos" });
+
+  grafo.adicionarPreRequisito(algoritmos.id, fundamentos.id);
+
+  assert.equal(grafo.listarPreRequisitos(algoritmos.id)[0].id, fundamentos.id);
+  assert.equal(grafo.listarPreRequisitos(fundamentos.id).length, 0);
+});
+
+test("rejeita pré-requisito próprio e duplicado", () => {
+  const grafo = new Grafo();
+  const fundamentos = grafo.adicionarDisciplina({ nome: "Fundamentos" });
+  const algoritmos = grafo.adicionarDisciplina({ nome: "Algoritmos" });
+  grafo.adicionarPreRequisito(algoritmos.id, fundamentos.id);
+
+  assert.throws(
+    () => grafo.adicionarPreRequisito(fundamentos.id, fundamentos.id),
+    /não pode ser pré-requisito dela mesma/
+  );
+  assert.throws(
+    () => grafo.adicionarPreRequisito(algoritmos.id, fundamentos.id),
+    /já está cadastrado/
+  );
+});
+
+test("remove pré-requisito e limpa relações ao excluir disciplina", () => {
+  const grafo = new Grafo();
+  const fundamentos = grafo.adicionarDisciplina({ nome: "Fundamentos" });
+  const algoritmos = grafo.adicionarDisciplina({ nome: "Algoritmos" });
+  grafo.adicionarPreRequisito(algoritmos.id, fundamentos.id);
+
+  grafo.removerPreRequisito(algoritmos.id, fundamentos.id);
+  assert.equal(grafo.listarPreRequisitos(algoritmos.id).length, 0);
+
+  grafo.adicionarPreRequisito(algoritmos.id, fundamentos.id);
+  grafo.removerDisciplina(fundamentos.id);
+  assert.equal(grafo.listarPreRequisitos(algoritmos.id).length, 0);
+});

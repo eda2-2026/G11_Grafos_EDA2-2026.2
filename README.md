@@ -50,9 +50,9 @@ Assista à apresentação [aqui](https://youtu.be/).
 
 ## O grafo
 
-As disciplinas são representadas pelos vértices do grafo. Existe uma aresta direcionada de um pré-requisito para a disciplina que depende dele.
+As disciplinas são representadas pelos vértices do grafo. Existe uma aresta direcionada do pré-requisito para a disciplina que depende dele.
 
-Os vértices e suas adjacências serão armazenados em uma estrutura de lista de adjacência. Essa representação facilita as operações de cadastro e remoção de dependências, além das travessias realizadas pelos algoritmos BFS e DFS.
+A estrutura interna é uma lista de adjacência: um `Map` associa o identificador de cada disciplina a um conjunto de disciplinas dependentes. Todos os vértices são mantidos, inclusive os que ainda não têm arestas. `obterListaAdjacencia()` fornece uma cópia da estrutura, e `obterVizinhos(id)` consulta os dependentes de um vértice sem expor as coleções internas. Essa representação permite percorrer o grafo e manter as relações ao cadastrar ou excluir disciplinas e pré-requisitos.
 
 ## Estrutura
 

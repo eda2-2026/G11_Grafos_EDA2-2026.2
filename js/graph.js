@@ -101,6 +101,17 @@ class Grafo {
     return preRequisitos;
   }
 
+  obterListaAdjacencia() {
+    return new Map(
+      Array.from(this.adjacencias, ([id, vizinhos]) => [id, Array.from(vizinhos)])
+    );
+  }
+
+  obterVizinhos(id) {
+    this.validarExistenciaDisciplina(id);
+    return Array.from(this.adjacencias.get(id));
+  }
+
   obterDisciplina(id) {
     const disciplina = this.disciplinas.get(id);
     return disciplina ? { ...disciplina } : null;

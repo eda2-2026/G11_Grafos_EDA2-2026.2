@@ -112,3 +112,31 @@ test("remove pré-requisito e limpa relações ao excluir disciplina", () => {
   grafo.removerDisciplina(fundamentos.id);
   assert.equal(grafo.listarPreRequisitos(algoritmos.id).length, 0);
 });
+
+test("expõe lista de adjacência direcionada incluindo vértices isolados", () => {
+  const grafo = new Grafo();
+  const fundamentos = grafo.adicionarDisciplina({ nome: "Fundamentos" });
+  const algoritmos = grafo.adicionarDisciplina({ nome: "Algoritmos" });
+  const banco = grafo.adicionarDisciplina({ nome: "Banco de Dados" });
+  grafo.adicionarPreRequisito(algoritmos.id, fundamentos.id);
+
+  const lista = grafo.obterListaAdjacencia();
+  assert.equal(lista.size, 3);
+  assert.equal(lista.get(fundamentos.id)[0], algoritmos.id);
+  assert.equal(lista.get(algoritmos.id).length, 0);
+  assert.equal(lista.get(banco.id).length, 0);
+  assert.equal(grafo.obterVizinhos(fundamentos.id)[0], algoritmos.id);
+
+  lista.get(fundamentos.id).pop();
+  lista.delete(banco.id);
+  assert.equal(grafo.obterVizinhos(fundamentos.id).length, 1);
+  assert.equal(grafo.obterListaAdjacencia().has(banco.id), true);
+});
+
+test("rejeita consulta de adjacência para disciplina inexistente", () => {
+  const grafo = new Grafo();
+  assert.throws(
+    () => grafo.obterVizinhos(999),
+    /A disciplina selecionada não foi encontrada/
+  );
+});

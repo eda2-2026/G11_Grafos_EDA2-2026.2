@@ -17,6 +17,8 @@
           <h2 id="cadastro-titulo">Cadastrar disciplina</h2>
 
           <form id="disciplina-form">
+            <p id="mensagem-status" class="status" role="status" aria-live="polite"></p>
+
             <div class="form-group">
               <label for="disciplina-nome">Nome da disciplina</label>
               <input
@@ -54,6 +56,14 @@
 
             <button class="button button-primary" type="submit">
               Cadastrar disciplina
+            </button>
+            <button
+              id="cancelar-edicao"
+              class="button button-secondary"
+              type="button"
+              hidden
+            >
+              Cancelar edição
             </button>
           </form>
         </section>

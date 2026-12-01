@@ -1,0 +1,73 @@
+"use strict";
+
+const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const vm = require("node:vm");
+
+const source = readFileSync(
+  path.join(__dirname, "../js/graph.js"),
+  "utf8"
+);
+const context = vm.createContext({});
+vm.runInContext(`${source}\nglobalThis.Grafo = Grafo;`, context);
+const { Grafo } = context;
+
+test("cadastra disciplina normalizando os campos", () => {
+  const grafo = new Grafo();
+
+  const disciplina = grafo.adicionarDisciplina({
+    nome: "  Algoritmos  ",
+    codigo: "  ALG  ",
+    periodo: "3"
+  });
+
+  assert.equal(disciplina.nome, "Algoritmos");
+  assert.equal(disciplina.codigo, "ALG");
+  assert.equal(disciplina.periodo, 3);
+  assert.equal(grafo.listarDisciplinas().length, 1);
+});
+
+test("edita disciplina mantendo seu identificador", () => {
+  const grafo = new Grafo();
+  const criada = grafo.adicionarDisciplina({ nome: "Algoritmos", codigo: "ALG" });
+
+  const atualizada = grafo.atualizarDisciplina(criada.id, {
+    nome: "Algoritmos e Programação",
+    codigo: "ALG",
+    periodo: "2"
+  });
+
+  assert.equal(atualizada.id, criada.id);
+  assert.equal(atualizada.nome, "Algoritmos e Programação");
+  assert.equal(atualizada.periodo, 2);
+});
+
+test("rejeita códigos duplicados sem diferenciar maiúsculas", () => {
+  const grafo = new Grafo();
+  grafo.adicionarDisciplina({ nome: "Algoritmos", codigo: "ALG" });
+
+  assert.throws(
+    () => grafo.adicionarDisciplina({ nome: "Outra", codigo: "alg" }),
+    /Já existe uma disciplina com esse código/
+  );
+});
+
+test("valida nome e período e exclui disciplinas", () => {
+  const grafo = new Grafo();
+
+  assert.throws(
+    () => grafo.adicionarDisciplina({ nome: "  " }),
+    /Informe o nome/
+  );
+  assert.throws(
+    () => grafo.adicionarDisciplina({ nome: "Algoritmos", periodo: "2.5" }),
+    /número inteiro entre 1 e 20/
+  );
+
+  const criada = grafo.adicionarDisciplina({ nome: "Algoritmos" });
+  grafo.removerDisciplina(criada.id);
+  assert.equal(grafo.obterDisciplina(criada.id), null);
+  assert.equal(grafo.listarDisciplinas().length, 0);
+});

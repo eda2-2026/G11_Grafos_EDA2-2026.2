@@ -124,8 +124,84 @@ input:focus {
   background: #4338ca;
 }
 
+.button-secondary {
+  width: 100%;
+  margin-top: 0.5rem;
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.button-secondary:hover {
+  background: #cbd5e1;
+}
+
+.status {
+  min-height: 1.25rem;
+  margin-bottom: 0.75rem;
+  color: #166534;
+  font-size: 0.9rem;
+}
+
+.status-erro {
+  color: #b91c1c;
+}
+
 .disciplinas-lista {
   min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.disciplina-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.disciplina-nome {
+  margin: 0 0 0.35rem;
+  color: #0f172a;
+  font-size: 1rem;
+}
+
+.disciplina-detalhes {
+  margin: 0;
+  color: #64748b;
+  font-size: 0.875rem;
+}
+
+.disciplina-acoes {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.5rem;
+}
+
+.button-small {
+  padding: 0.5rem 0.7rem;
+  font-size: 0.875rem;
+}
+
+.button-editar {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.button-editar:hover {
+  background: #c7d2fe;
+}
+
+.button-excluir {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.button-excluir:hover {
+  background: #fecaca;
 }
 
 .empty-state {
@@ -177,5 +253,10 @@ input:focus {
   .form-row {
     grid-template-columns: 1fr;
     gap: 0;
+  }
+
+  .disciplina-card {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }

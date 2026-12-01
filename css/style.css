@@ -24,3 +24,158 @@ main {
   margin: 0 auto;
   padding: 2rem;
 }
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.panel {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgb(15 23 42 / 5%);
+  padding: 1.5rem;
+}
+
+.panel-grafo {
+  grid-column: 1 / -1;
+}
+
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.panel-heading h2 {
+  margin-bottom: 0;
+}
+
+.badge {
+  min-width: 2rem;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  background: #e0e7ff;
+  color: #3730a3;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+label {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+input {
+  width: 100%;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 0.75rem;
+  color: #0f172a;
+  background: #ffffff;
+  font: inherit;
+}
+
+input:focus {
+  outline: 3px solid rgb(99 102 241 / 15%);
+  border-color: #6366f1;
+}
+
+.button {
+  border: 0;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button-primary {
+  width: 100%;
+  background: #4f46e5;
+  color: #ffffff;
+}
+
+.button-primary:hover {
+  background: #4338ca;
+}
+
+.disciplinas-lista {
+  min-height: 180px;
+}
+
+.empty-state {
+  margin: 0;
+  padding: 3rem 1rem;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  color: #64748b;
+  text-align: center;
+}
+
+.grafo-container {
+  min-height: 320px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  color: #64748b;
+  background:
+    linear-gradient(rgb(248 250 252 / 80%), rgb(248 250 252 / 80%)),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 23px,
+      #e2e8f0 24px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 23px,
+      #e2e8f0 24px
+    );
+}
+
+@media (max-width: 760px) {
+  header,
+  main {
+    padding-inline: 1rem;
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .panel-grafo {
+    grid-column: auto;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

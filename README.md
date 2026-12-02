@@ -54,6 +54,8 @@ As disciplinas são representadas pelos vértices do grafo. Existe uma aresta di
 
 A estrutura interna é uma lista de adjacência: um `Map` associa o identificador de cada disciplina a um conjunto de disciplinas dependentes. Todos os vértices são mantidos, inclusive os que ainda não têm arestas. `obterListaAdjacencia()` fornece uma cópia da estrutura, e `obterVizinhos(id)` consulta os dependentes de um vértice sem expor as coleções internas. Essa representação permite percorrer o grafo e manter as relações ao cadastrar ou excluir disciplinas e pré-requisitos.
 
+A interface desenha os vértices e as arestas em SVG nativo. O diagrama inclui disciplinas isoladas e atualiza junto com o cadastro de pré-requisitos; a direção das setas indica de qual disciplina depende cada vértice.
+
 ## Estrutura
 
 ```text

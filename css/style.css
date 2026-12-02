@@ -271,25 +271,56 @@ button:disabled {
 
 .grafo-container {
   min-height: 320px;
-  display: grid;
-  place-items: center;
+  overflow: auto;
   border: 1px dashed #cbd5e1;
   border-radius: 8px;
+  background: #f8fafc;
+}
+
+.grafo-legenda {
   color: #64748b;
-  background:
-    linear-gradient(rgb(248 250 252 / 80%), rgb(248 250 252 / 80%)),
-    repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 23px,
-      #e2e8f0 24px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      transparent,
-      transparent 23px,
-      #e2e8f0 24px
-    );
+  font-size: 0.9rem;
+}
+
+.grafo-vazio {
+  min-height: 320px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: #64748b;
+  text-align: center;
+}
+
+.grafo-container svg {
+  display: block;
+  max-width: none;
+}
+
+.grafo-aresta {
+  stroke: #64748b;
+  stroke-width: 2.5;
+}
+
+.grafo-seta {
+  fill: #64748b;
+}
+
+.grafo-no rect {
+  fill: #eef2ff;
+  stroke: #6366f1;
+  stroke-width: 2;
+}
+
+.grafo-rotulo {
+  fill: #1e1b4b;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.grafo-detalhe {
+  fill: #475569;
+  font-size: 11px;
+  font-weight: 400;
 }
 
 @media (max-width: 760px) {

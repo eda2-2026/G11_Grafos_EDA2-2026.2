@@ -140,3 +140,32 @@ test("rejeita consulta de adjacência para disciplina inexistente", () => {
     /A disciplina selecionada não foi encontrada/
   );
 });
+
+test("exporta e restaura disciplinas, arestas e próximo identificador", () => {
+  const grafo = new Grafo();
+  const fundamentos = grafo.adicionarDisciplina({ nome: "Fundamentos" });
+  const algoritmos = grafo.adicionarDisciplina({ nome: "Algoritmos" });
+  const removida = grafo.adicionarDisciplina({ nome: "Removida" });
+  grafo.adicionarPreRequisito(algoritmos.id, fundamentos.id);
+  grafo.removerDisciplina(removida.id);
+
+  const estadoSalvo = JSON.parse(JSON.stringify(grafo.exportarEstado()));
+  const restaurado = Grafo.importarEstado(estadoSalvo);
+  const nova = restaurado.adicionarDisciplina({ nome: "Nova disciplina" });
+
+  assert.equal(restaurado.obterDisciplina(fundamentos.id).nome, "Fundamentos");
+  assert.equal(restaurado.listarPreRequisitos(algoritmos.id)[0].id, fundamentos.id);
+  assert.equal(nova.id, removida.id + 1);
+});
+
+test("rejeita estado persistido com arestas para vértices inexistentes", () => {
+  assert.throws(
+    () => Grafo.importarEstado({
+      versao: 1,
+      proximoId: 2,
+      disciplinas: [{ id: 1, nome: "Fundamentos", codigo: "", periodo: null }],
+      arestas: [[1, 999]]
+    }),
+    /A disciplina selecionada não foi encontrada/
+  );
+});

@@ -16,8 +16,12 @@ const DisciplinaUI = {
   mensagemPreRequisito: document.getElementById("mensagem-pre-requisito"),
   listaPreRequisitos: document.getElementById("lista-prerequisitos"),
   grafoContainer: document.getElementById("grafo-container"),
+  chavePersistencia: "g11-grafos-eda2:estado",
+  persistenciaAtiva: true,
+  erroPersistencia: "",
 
   inicializar() {
+    this.carregarPersistencia();
     this.form.addEventListener("submit", (evento) => {
       evento.preventDefault();
       this.salvarDisciplina();
@@ -41,6 +45,39 @@ const DisciplinaUI = {
     this.renderizarDisciplinas();
   },
 
+  carregarPersistencia() {
+    try {
+      const estadoSalvo = window.localStorage.getItem(this.chavePersistencia);
+      if (estadoSalvo !== null) {
+        this.grafo = Grafo.importarEstado(JSON.parse(estadoSalvo));
+      }
+    } catch (erro) {
+      this.persistenciaAtiva = false;
+      this.erroPersistencia = (
+        `Não foi possível carregar os dados salvos; a persistência foi desativada: ${erro.message}`
+      );
+      this.mostrarMensagem(this.erroPersistencia, true);
+    }
+  },
+
+  persistirEstado() {
+    if (!this.persistenciaAtiva) {
+      this.mostrarMensagem(this.erroPersistencia, true);
+      return;
+    }
+
+    try {
+      const estado = JSON.stringify(this.grafo.exportarEstado());
+      window.localStorage.setItem(this.chavePersistencia, estado);
+    } catch (erro) {
+      this.persistenciaAtiva = false;
+      this.erroPersistencia = (
+        `Não foi possível salvar os dados; a persistência foi desativada: ${erro.message}`
+      );
+      this.mostrarMensagem(this.erroPersistencia, true);
+    }
+  },
+
   salvarDisciplina() {
     const dados = Object.fromEntries(new FormData(this.form));
 
@@ -58,6 +95,7 @@ const DisciplinaUI = {
 
       this.cancelarEdicao(false);
       this.renderizarDisciplinas();
+      this.persistirEstado();
     } catch (erro) {
       this.mostrarMensagem(erro.message, true);
     }
@@ -86,6 +124,7 @@ const DisciplinaUI = {
       this.seletorPreRequisito.value = "";
       this.renderizarDisciplinas();
       this.mostrarMensagemPreRequisito("Pré-requisito cadastrado com sucesso.");
+      this.persistirEstado();
     } catch (erro) {
       this.mostrarMensagemPreRequisito(erro.message, true);
     }
@@ -104,6 +143,7 @@ const DisciplinaUI = {
       );
       this.renderizarDisciplinas();
       this.mostrarMensagemPreRequisito("Pré-requisito removido com sucesso.");
+      this.persistirEstado();
     } catch (erro) {
       this.mostrarMensagemPreRequisito(erro.message, true);
     }
@@ -269,6 +309,7 @@ const DisciplinaUI = {
       }
       this.renderizarDisciplinas();
       this.mostrarMensagem("Disciplina excluída com sucesso.");
+      this.persistirEstado();
     } catch (erro) {
       this.mostrarMensagem(erro.message, true);
     }

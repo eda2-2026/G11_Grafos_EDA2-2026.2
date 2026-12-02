@@ -112,6 +112,76 @@ class Grafo {
     return Array.from(this.adjacencias.get(id));
   }
 
+  exportarEstado() {
+    const arestas = [];
+    for (const [idOrigem, dependentes] of this.adjacencias) {
+      for (const idDestino of dependentes) {
+        arestas.push([idOrigem, idDestino]);
+      }
+    }
+
+    return {
+      versao: 1,
+      proximoId: this.proximoId,
+      disciplinas: this.listarDisciplinas(),
+      arestas
+    };
+  }
+
+  static importarEstado(estado) {
+    if (
+      !estado
+      || typeof estado !== "object"
+      || estado.versao !== 1
+      || !Array.isArray(estado.disciplinas)
+      || !Array.isArray(estado.arestas)
+    ) {
+      throw new Error("Os dados salvos do grafo têm um formato inválido.");
+    }
+
+    const grafo = new Grafo();
+    let maiorId = 0;
+    for (const dados of estado.disciplinas) {
+      if (
+        !dados
+        || typeof dados !== "object"
+        || !Number.isSafeInteger(dados.id)
+        || dados.id < 1
+        || grafo.disciplinas.has(dados.id)
+      ) {
+        throw new Error("Os dados salvos contêm uma disciplina inválida.");
+      }
+
+      const disciplina = normalizarDisciplina(dados);
+      grafo.validarCodigoUnico(disciplina.codigo);
+      grafo.disciplinas.set(dados.id, { id: dados.id, ...disciplina });
+      grafo.adjacencias.set(dados.id, new Set());
+      maiorId = Math.max(maiorId, dados.id);
+    }
+
+    if (
+      !Number.isSafeInteger(estado.proximoId)
+      || estado.proximoId <= maiorId
+    ) {
+      throw new Error("Os dados salvos contêm um próximo identificador inválido.");
+    }
+    grafo.proximoId = estado.proximoId;
+
+    for (const aresta of estado.arestas) {
+      if (
+        !Array.isArray(aresta)
+        || aresta.length !== 2
+        || !Number.isSafeInteger(aresta[0])
+        || !Number.isSafeInteger(aresta[1])
+      ) {
+        throw new Error("Os dados salvos contêm uma aresta inválida.");
+      }
+      grafo.adicionarPreRequisito(aresta[1], aresta[0]);
+    }
+
+    return grafo;
+  }
+
   obterDisciplina(id) {
     const disciplina = this.disciplinas.get(id);
     return disciplina ? { ...disciplina } : null;

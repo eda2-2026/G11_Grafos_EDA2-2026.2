@@ -1,7 +1,7 @@
 # G11_Grafos_EDA2-2026.2
 
-**Conteúdo da Disciplina**: Grafos
-**Grupo**: G11 — Isaac Lucas e Breno Alexandre
+- **Conteúdo da Disciplina**: Grafos
+- **Grupo**: G11 — Isaac Lucas e Breno Alexandre
 
 ## Sobre
 
@@ -86,5 +86,5 @@ Os testes são responsáveis por verificar os algoritmos de grafos e as operaç�
 ## Observações
 
 - Os algoritmos do projeto serão implementados manualmente em JavaScript, sem uso de bibliotecas prontas para grafos ou travessias.
-- Os dados são armazenados localmente no navegador e não são enviados a um servidor.
+- Disciplinas e pré-requisitos são salvos no LocalStorage e restaurados automaticamente ao abrir a aplicação; os dados não são enviados a um servidor.
 - O projeto não exige instalação de dependências para execução em ambiente web.

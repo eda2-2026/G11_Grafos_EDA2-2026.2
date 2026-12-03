@@ -54,6 +54,21 @@ function criarGradeExemplo() {
   return { grafo, ids };
 }
 
+function criarGrafoComCiclos() {
+  const grafo = new Grafo();
+  const ids = {};
+  for (const nome of ["Algoritmos 1", "Estrutura de Dados 1", "Cálculo 1", "Cálculo 2", "Ética"]) {
+    ids[nome] = grafo.adicionarDisciplina({ nome }).id;
+  }
+
+  grafo.adicionarPreRequisito(ids["Estrutura de Dados 1"], ids["Algoritmos 1"]);
+  grafo.adicionarPreRequisito(ids["Algoritmos 1"], ids["Estrutura de Dados 1"]);
+  grafo.adicionarPreRequisito(ids["Cálculo 2"], ids["Cálculo 1"]);
+  grafo.adicionarPreRequisito(ids["Cálculo 1"], ids["Cálculo 2"]);
+
+  return { grafo, ids };
+}
+
 test("BFS percorre dependentes por níveis e calcula distâncias", () => {
   const { grafo, ids } = criarGradeExemplo();
   const resultado = Algoritmos.buscaEmLargura(grafo, ids["Algoritmos 1"]);
@@ -157,4 +172,41 @@ test("DFS aceita percorrer dependentes e rejeita direção inválida", () => {
     () => Algoritmos.buscaEmProfundidade(grafo, ids["Algoritmos 1"], "outra"),
     /A direção da DFS/
   );
+});
+
+test("ordenação topológica respeita todas as dependências", () => {
+  const { grafo } = criarGradeExemplo();
+  const resultado = Algoritmos.ordenacaoTopologica(grafo);
+
+  assert.equal(resultado.possivel, true);
+  assert.equal(resultado.restantes.length, 0);
+  assert.equal(resultado.ordem.length, grafo.listarDisciplinas().length);
+
+  const posicoes = new Map(resultado.ordem.map((id, indice) => [id, indice]));
+  for (const [origem, destinos] of grafo.obterListaAdjacencia()) {
+    for (const destino of destinos) {
+      assert.equal(
+        posicoes.get(origem) < posicoes.get(destino),
+        true,
+        `pré-requisito ${origem} deveria vir antes de ${destino}`
+      );
+    }
+  }
+});
+
+test("ordenação topológica reporta os vértices que ficam em ciclos", () => {
+  const { grafo, ids } = criarGrafoComCiclos();
+  const resultado = Algoritmos.ordenacaoTopologica(grafo);
+
+  assert.equal(resultado.possivel, false);
+  assert.deepEqual(
+    Array.from(resultado.restantes),
+    [
+      ids["Algoritmos 1"],
+      ids["Estrutura de Dados 1"],
+      ids["Cálculo 1"],
+      ids["Cálculo 2"]
+    ]
+  );
+  assert.deepEqual(Array.from(resultado.ordem), [ids["Ética"]]);
 });

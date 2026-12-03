@@ -43,6 +43,21 @@ function validarOrigem(adjacencias, idOrigem) {
   return origem;
 }
 
+function inserirOrdenado(lista, valor) {
+  let inicio = 0;
+  let fim = lista.length;
+
+  while (inicio < fim) {
+    const meio = Math.floor((inicio + fim) / 2);
+    if (lista[meio] < valor) {
+      inicio = meio + 1;
+    } else {
+      fim = meio;
+    }
+  }
+  lista.splice(inicio, 0, valor);
+}
+
 // BFS: segue as arestas de pré-requisito para dependente, nível a nível.
 function buscaEmLargura(grafo, idOrigem) {
   const adjacencias = obterAdjacencias(grafo);
@@ -152,7 +167,47 @@ function buscaEmProfundidade(grafo, idOrigem, direcao = "prerequisitos") {
   };
 }
 
+// Ordenação topológica de Kahn: remove vértices de grau de entrada zero.
+function ordenacaoTopologica(grafo) {
+  const adjacencias = obterAdjacencias(grafo);
+  const ids = Array.from(adjacencias.keys()).sort((a, b) => a - b);
+  const grausEntrada = new Map(ids.map((id) => [id, 0]));
+
+  for (const destinos of adjacencias.values()) {
+    for (const destino of destinos) {
+      grausEntrada.set(destino, grausEntrada.get(destino) + 1);
+    }
+  }
+
+  const disponiveis = ids.filter((id) => grausEntrada.get(id) === 0);
+  const ordem = [];
+
+  while (disponiveis.length > 0) {
+    const atual = disponiveis.shift();
+    ordem.push(atual);
+
+    for (const destino of adjacencias.get(atual)) {
+      const grau = grausEntrada.get(destino) - 1;
+      grausEntrada.set(destino, grau);
+      if (grau === 0) {
+        inserirOrdenado(disponiveis, destino);
+      }
+    }
+  }
+
+  const verticesOrdenados = new Set(ordem);
+  const restantes = ids.filter((id) => !verticesOrdenados.has(id));
+
+  return {
+    tipo: "topologica",
+    ordem,
+    possivel: restantes.length === 0,
+    restantes
+  };
+}
+
 globalThis.Algoritmos = Object.freeze({
   buscaEmLargura,
-  buscaEmProfundidade
+  buscaEmProfundidade,
+  ordenacaoTopologica
 });

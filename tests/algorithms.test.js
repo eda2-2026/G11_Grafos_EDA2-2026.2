@@ -106,3 +106,55 @@ test("BFS rejeita disciplina de origem inexistente", () => {
     /A disciplina selecionada não foi encontrada/
   );
 });
+
+test("DFS percorre a cadeia de pré-requisitos em profundidade", () => {
+  const { grafo, ids } = criarGradeExemplo();
+  const resultado = Algoritmos.buscaEmProfundidade(
+    grafo,
+    ids["Estrutura de Dados 2"]
+  );
+
+  assert.equal(resultado.direcao, "prerequisitos");
+  assert.deepEqual(
+    Array.from(resultado.ordem),
+    [
+      ids["Estrutura de Dados 2"],
+      ids["Estrutura de Dados 1"],
+      ids["Algoritmos 1"],
+      ids["Cálculo 2"],
+      ids["Cálculo 1"]
+    ]
+  );
+  assert.equal(
+    resultado.pais.get(ids["Estrutura de Dados 1"]),
+    ids["Estrutura de Dados 2"]
+  );
+  assert.equal(resultado.pais.get(ids["Algoritmos 1"]), ids["Estrutura de Dados 1"]);
+  assert.equal(resultado.pais.get(ids["Cálculo 1"]), ids["Cálculo 2"]);
+  assert.equal(
+    resultado.entrada.get(ids["Estrutura de Dados 2"]) <
+      resultado.entrada.get(ids["Estrutura de Dados 1"]),
+    true
+  );
+  assert.equal(
+    resultado.saida.get(ids["Algoritmos 1"]) <
+      resultado.saida.get(ids["Estrutura de Dados 1"]),
+    true
+  );
+});
+
+test("DFS aceita percorrer dependentes e rejeita direção inválida", () => {
+  const { grafo, ids } = criarGradeExemplo();
+  const resultado = Algoritmos.buscaEmProfundidade(
+    grafo,
+    ids["Algoritmos 1"],
+    "dependentes"
+  );
+
+  assert.equal(resultado.direcao, "dependentes");
+  assert.equal(resultado.ordem[1], ids["Estrutura de Dados 1"]);
+  assert.throws(
+    () => Algoritmos.buscaEmProfundidade(grafo, ids["Algoritmos 1"], "outra"),
+    /A direção da DFS/
+  );
+});

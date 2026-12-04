@@ -287,9 +287,47 @@ function componentesFortementeConexas(grafo) {
   };
 }
 
+// Conta dependentes diretos e o alcance total de cada pré-requisito.
+function identificarPreRequisitosImpacto(grafo) {
+  const adjacencias = obterAdjacencias(grafo);
+  const impacto = [];
+
+  for (const [id, dependentes] of adjacencias) {
+    if (dependentes.length === 0) {
+      continue;
+    }
+
+    const alcancados = new Set();
+    const fila = [id];
+
+    for (let indice = 0; indice < fila.length; indice += 1) {
+      for (const vizinho of adjacencias.get(fila[indice])) {
+        if (vizinho === id || alcancados.has(vizinho)) {
+          continue;
+        }
+        alcancados.add(vizinho);
+        fila.push(vizinho);
+      }
+    }
+
+    impacto.push({
+      id,
+      diretos: dependentes.length,
+      alcancaveis: alcancados.size
+    });
+  }
+
+  return impacto.sort((a, b) => (
+    b.diretos - a.diretos
+    || b.alcancaveis - a.alcancaveis
+    || a.id - b.id
+  ));
+}
+
 globalThis.Algoritmos = Object.freeze({
   buscaEmLargura,
   buscaEmProfundidade,
   ordenacaoTopologica,
-  componentesFortementeConexas
+  componentesFortementeConexas,
+  identificarPreRequisitosImpacto
 });

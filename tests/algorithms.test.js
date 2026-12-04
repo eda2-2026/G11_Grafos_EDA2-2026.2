@@ -243,3 +243,41 @@ test("SCC de um grafo acíclico retorna apenas componentes unitárias", () => {
     true
   );
 });
+
+test("identifica pré-requisitos com vários dependentes e seu alcance", () => {
+  const { grafo, ids } = criarGradeExemplo();
+  const impacto = Algoritmos.identificarPreRequisitosImpacto(grafo);
+  const porId = new Map(impacto.map((item) => [item.id, item]));
+
+  assert.equal(porId.get(ids["Estrutura de Dados 1"]).diretos, 2);
+  assert.equal(porId.get(ids["Estrutura de Dados 1"]).alcancaveis, 3);
+  assert.equal(porId.get(ids["Algoritmos 1"]).diretos, 1);
+  assert.equal(porId.get(ids["Algoritmos 1"]).alcancaveis, 4);
+  assert.equal(porId.get(ids["Cálculo 1"]).alcancaveis, 3);
+  assert.equal(porId.has(ids["Projeto Integrador"]), false);
+  assert.equal(impacto[0].id, ids["Estrutura de Dados 1"]);
+});
+
+test("impacto não entra em loop com dependências circulares", () => {
+  const { grafo, ids } = criarGrafoComCiclos();
+  const impacto = Algoritmos.identificarPreRequisitosImpacto(grafo);
+  const porId = new Map(impacto.map((item) => [item.id, item]));
+
+  assert.equal(porId.get(ids["Algoritmos 1"]).diretos, 1);
+  assert.equal(porId.get(ids["Algoritmos 1"]).alcancaveis, 1);
+  assert.equal(porId.get(ids["Estrutura de Dados 1"]).diretos, 1);
+  assert.equal(porId.get(ids["Estrutura de Dados 1"]).alcancaveis, 1);
+  assert.equal(porId.has(ids["Ética"]), false);
+});
+
+test("algoritmos funcionam com grafo vazio", () => {
+  const grafo = new Grafo();
+  const topologica = Algoritmos.ordenacaoTopologica(grafo);
+  const scc = Algoritmos.componentesFortementeConexas(grafo);
+  const impacto = Algoritmos.identificarPreRequisitosImpacto(grafo);
+
+  assert.equal(topologica.possivel, true);
+  assert.deepEqual(Array.from(topologica.ordem), []);
+  assert.deepEqual(Array.from(scc.componentes), []);
+  assert.deepEqual(Array.from(impacto), []);
+});

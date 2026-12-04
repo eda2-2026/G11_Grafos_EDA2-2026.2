@@ -206,8 +206,90 @@ function ordenacaoTopologica(grafo) {
   };
 }
 
+// SCC de Kosaraju: duas buscas em profundidade, uma no grafo e outra no transposto.
+function componentesFortementeConexas(grafo) {
+  const adjacencias = obterAdjacencias(grafo);
+  const inversas = inverterAdjacencias(adjacencias);
+  const ids = Array.from(adjacencias.keys()).sort((a, b) => a - b);
+
+  const visitados = new Set();
+  const finalizacao = [];
+
+  for (const inicio of ids) {
+    if (visitados.has(inicio)) {
+      continue;
+    }
+
+    const pilha = [{ id: inicio, indice: 0 }];
+    visitados.add(inicio);
+
+    while (pilha.length > 0) {
+      const topo = pilha[pilha.length - 1];
+      const vizinhos = adjacencias.get(topo.id);
+
+      if (topo.indice < vizinhos.length) {
+        const vizinho = vizinhos[topo.indice];
+        topo.indice += 1;
+
+        if (!visitados.has(vizinho)) {
+          visitados.add(vizinho);
+          pilha.push({ id: vizinho, indice: 0 });
+        }
+      } else {
+        finalizacao.push(topo.id);
+        pilha.pop();
+      }
+    }
+  }
+
+  const atribuidos = new Set();
+  const componentes = [];
+
+  for (let indice = finalizacao.length - 1; indice >= 0; indice -= 1) {
+    const inicio = finalizacao[indice];
+    if (atribuidos.has(inicio)) {
+      continue;
+    }
+
+    const idsComponente = [];
+    const pilha = [inicio];
+    atribuidos.add(inicio);
+
+    while (pilha.length > 0) {
+      const atual = pilha.pop();
+      idsComponente.push(atual);
+
+      for (const vizinho of inversas.get(atual)) {
+        if (!atribuidos.has(vizinho)) {
+          atribuidos.add(vizinho);
+          pilha.push(vizinho);
+        }
+      }
+    }
+
+    idsComponente.sort((a, b) => a - b);
+    const possuiAutoAresta = adjacencias.get(idsComponente[0]).includes(idsComponente[0]);
+    componentes.push({
+      ids: idsComponente,
+      ciclo: idsComponente.length > 1 || possuiAutoAresta
+    });
+  }
+
+  componentes.sort((a, b) => a.ids[0] - b.ids[0]);
+  const ciclos = componentes
+    .filter((componente) => componente.ciclo)
+    .map((componente) => componente.ids);
+
+  return {
+    tipo: "scc",
+    componentes,
+    ciclos
+  };
+}
+
 globalThis.Algoritmos = Object.freeze({
   buscaEmLargura,
   buscaEmProfundidade,
-  ordenacaoTopologica
+  ordenacaoTopologica,
+  componentesFortementeConexas
 });

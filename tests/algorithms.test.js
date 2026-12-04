@@ -210,3 +210,36 @@ test("ordenação topológica reporta os vértices que ficam em ciclos", () => {
   );
   assert.deepEqual(Array.from(resultado.ordem), [ids["Ética"]]);
 });
+
+test("SCC identifica cada dependência circular separadamente", () => {
+  const { grafo, ids } = criarGrafoComCiclos();
+  const resultado = Algoritmos.componentesFortementeConexas(grafo);
+
+  assert.equal(resultado.componentes.length, 3);
+  assert.equal(resultado.ciclos.length, 2);
+  assert.deepEqual(
+    Array.from(resultado.ciclos, (idsCiclo) => Array.from(idsCiclo)),
+    [
+      [ids["Algoritmos 1"], ids["Estrutura de Dados 1"]],
+      [ids["Cálculo 1"], ids["Cálculo 2"]]
+    ]
+  );
+  assert.equal(
+    resultado.componentes.some(
+      (componente) => componente.ids.length === 1 && componente.ids[0] === ids["Ética"]
+    ),
+    true
+  );
+});
+
+test("SCC de um grafo acíclico retorna apenas componentes unitárias", () => {
+  const { grafo } = criarGradeExemplo();
+  const resultado = Algoritmos.componentesFortementeConexas(grafo);
+
+  assert.equal(resultado.ciclos.length, 0);
+  assert.equal(resultado.componentes.length, grafo.listarDisciplinas().length);
+  assert.equal(
+    resultado.componentes.every((componente) => componente.ids.length === 1),
+    true
+  );
+});

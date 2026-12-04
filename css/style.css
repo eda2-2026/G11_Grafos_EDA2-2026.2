@@ -323,6 +323,273 @@ button:disabled {
   font-weight: 400;
 }
 
+.panel-algoritmos {
+  grid-column: 1 / -1;
+}
+
+.algoritmos-controles {
+  display: grid;
+  grid-template-columns: minmax(220px, 320px) minmax(0, 1fr);
+  align-items: end;
+  gap: 1rem;
+}
+
+.algoritmos-controles .form-group {
+  margin-bottom: 0;
+}
+
+.algoritmos-botoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.algoritmos-botoes .button {
+  width: auto;
+  margin-top: 0;
+  padding: 0.7rem 0.8rem;
+  font-size: 0.9rem;
+}
+
+.button-acao {
+  background: #eef2ff;
+  color: #3730a3;
+}
+
+.button-acao:hover {
+  background: #e0e7ff;
+}
+
+.button-acao-principal {
+  background: #4f46e5;
+  color: #ffffff;
+}
+
+.button-acao-principal:hover {
+  background: #4338ca;
+}
+
+.badge-sucesso {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.badge-erro {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.algoritmo-resultado {
+  min-height: 116px;
+  margin-top: 1.25rem;
+  padding: 1rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.resultado-titulo {
+  margin: 0 0 0.35rem;
+  color: #0f172a;
+  font-size: 1.05rem;
+}
+
+.resultado-descricao {
+  margin-bottom: 0.9rem;
+  color: #475569;
+  font-size: 0.9rem;
+}
+
+.resultado-grupo + .resultado-grupo {
+  margin-top: 0.9rem;
+}
+
+.resultado-rotulo {
+  color: #64748b;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.45rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  padding: 0.35rem 0.65rem;
+  border: 1px solid #c7d2fe;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #3730a3;
+  font-size: 0.84rem;
+}
+
+.chip-ciclo {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.resultado-sequencia {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resultado-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.resultado-posicao {
+  display: grid;
+  flex-shrink: 0;
+  width: 1.7rem;
+  height: 1.7rem;
+  place-items: center;
+  border-radius: 999px;
+  background: #e0e7ff;
+  color: #3730a3;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.resultado-conteudo {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.resultado-nome {
+  color: #0f172a;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.resultado-meta {
+  color: #64748b;
+  font-size: 0.8rem;
+}
+
+.alerta {
+  margin: 0 0 0.75rem;
+  padding: 0.75rem 0.9rem;
+  border-left: 4px solid #f59e0b;
+  border-radius: 6px;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 0.9rem;
+}
+
+.alerta:last-child {
+  margin-bottom: 0;
+}
+
+.alerta-info {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1e40af;
+}
+
+.alerta-erro {
+  border-color: #dc2626;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+.alerta-titulo {
+  display: block;
+  margin-bottom: 0.2rem;
+}
+
+.impacto {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #e2e8f0;
+}
+
+.impacto h3 {
+  margin-bottom: 0.2rem;
+  color: #0f172a;
+  font-size: 1rem;
+}
+
+.impacto-descricao {
+  margin-bottom: 0;
+  color: #64748b;
+  font-size: 0.86rem;
+}
+
+.impacto-lista {
+  margin-top: 0.75rem;
+}
+
+.impacto-itens {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.impacto-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.impacto-info {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.impacto-nome {
+  color: #0f172a;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.impacto-meta {
+  color: #64748b;
+  font-size: 0.78rem;
+}
+
+.impacto-contagem {
+  display: grid;
+  flex-shrink: 0;
+  width: 1.9rem;
+  height: 1.9rem;
+  place-items: center;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
 @media (max-width: 760px) {
   header,
   main {
@@ -333,13 +600,19 @@ button:disabled {
     grid-template-columns: 1fr;
   }
 
-  .panel-grafo {
+  .panel-grafo,
+  .panel-algoritmos {
     grid-column: auto;
   }
 
   .form-row {
     grid-template-columns: 1fr;
     gap: 0;
+  }
+
+  .algoritmos-controles,
+  .algoritmos-botoes {
+    grid-template-columns: 1fr;
   }
 
   .disciplina-card {

@@ -115,6 +115,83 @@
           <div id="lista-prerequisitos" class="prerequisitos-lista"></div>
         </section>
 
+        <section class="panel panel-algoritmos" aria-labelledby="algoritmos-titulo">
+          <div class="panel-heading">
+            <h2 id="algoritmos-titulo">Algoritmos de grafos</h2>
+            <span id="algoritmo-status" class="badge">Aguardando</span>
+          </div>
+          <p class="grafo-legenda">
+            O BFS segue as setas para encontrar disciplinas dependentes. O DFS
+            percorre a cadeia no sentido inverso, dos pré-requisitos. A ordenação
+            topológica e a detecção de ciclos consideram a grade inteira.
+          </p>
+
+          <div class="algoritmos-controles">
+            <div class="form-group">
+              <label for="algoritmo-disciplina">Disciplina de origem</label>
+              <select id="algoritmo-disciplina" disabled>
+                <option value="">Cadastre disciplinas primeiro</option>
+              </select>
+            </div>
+
+            <div class="algoritmos-botoes">
+              <button
+                id="executar-bfs"
+                class="button button-acao button-acao-principal"
+                type="button"
+                disabled
+              >
+                BFS · disciplinas alcançáveis
+              </button>
+              <button
+                id="executar-dfs"
+                class="button button-acao"
+                type="button"
+                disabled
+              >
+                DFS · cadeia de pré-requisitos
+              </button>
+              <button
+                id="executar-topologica"
+                class="button button-acao"
+                type="button"
+                disabled
+              >
+                Ordenação topológica
+              </button>
+              <button
+                id="executar-scc"
+                class="button button-acao"
+                type="button"
+                disabled
+              >
+                Detectar ciclos (SCC)
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="resultado-algoritmos"
+            class="algoritmo-resultado"
+            aria-live="polite"
+          >
+            <p class="empty-state">Cadastre disciplinas e execute um algoritmo.</p>
+          </div>
+
+          <div class="impacto">
+            <h3>Pré-requisitos de várias disciplinas</h3>
+            <p class="impacto-descricao">
+              Disciplinas que aparecem como pré-requisito direto de duas ou mais
+              outras.
+            </p>
+            <div id="lista-impacto" class="impacto-lista">
+              <p class="empty-state">
+                Nenhuma disciplina é pré-requisito direto de várias outras.
+              </p>
+            </div>
+          </div>
+        </section>
+
         <section class="panel panel-grafo" aria-labelledby="grafo-titulo">
           <h2 id="grafo-titulo">Visualização do grafo</h2>
           <p class="grafo-legenda">

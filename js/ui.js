@@ -16,6 +16,14 @@ const DisciplinaUI = {
   mensagemPreRequisito: document.getElementById("mensagem-pre-requisito"),
   listaPreRequisitos: document.getElementById("lista-prerequisitos"),
   grafoContainer: document.getElementById("grafo-container"),
+  seletorAlgoritmo: document.getElementById("algoritmo-disciplina"),
+  botaoBfs: document.getElementById("executar-bfs"),
+  botaoDfs: document.getElementById("executar-dfs"),
+  botaoTopologica: document.getElementById("executar-topologica"),
+  botaoScc: document.getElementById("executar-scc"),
+  statusAlgoritmo: document.getElementById("algoritmo-status"),
+  resultadoAlgoritmos: document.getElementById("resultado-algoritmos"),
+  listaImpacto: document.getElementById("lista-impacto"),
   chavePersistencia: "g11-grafos-eda2:estado",
   persistenciaAtiva: true,
   erroPersistencia: "",
@@ -42,6 +50,15 @@ const DisciplinaUI = {
     this.listaPreRequisitos.addEventListener("click", (evento) => {
       this.tratarAcaoPreRequisito(evento);
     });
+    this.seletorAlgoritmo.addEventListener("change", () => {
+      this.atualizarBotoesAlgoritmo();
+    });
+    this.botaoBfs.addEventListener("click", () => this.executarBfs());
+    this.botaoDfs.addEventListener("click", () => this.executarDfs());
+    this.botaoTopologica.addEventListener("click", () => {
+      this.executarOrdenacaoTopologica();
+    });
+    this.botaoScc.addEventListener("click", () => this.executarScc());
     this.renderizarDisciplinas();
   },
 
@@ -319,8 +336,11 @@ const DisciplinaUI = {
     const disciplinas = this.grafo.listarDisciplinas();
     this.contador.textContent = String(disciplinas.length);
     this.lista.replaceChildren();
+    this.limparResultadoAlgoritmos();
     this.atualizarOpcoesPreRequisitos();
+    this.atualizarOpcoesAlgoritmo();
     this.renderizarPreRequisitos();
+    this.renderizarImpacto();
     this.renderizarGrafo();
 
     if (disciplinas.length === 0) {
@@ -334,6 +354,496 @@ const DisciplinaUI = {
     for (const disciplina of disciplinas) {
       this.lista.append(this.criarItemDisciplina(disciplina));
     }
+  },
+
+  criarElemento(tag, classe = "", texto = "") {
+    const elemento = document.createElement(tag);
+    if (classe) {
+      elemento.className = classe;
+    }
+    if (texto) {
+      elemento.textContent = texto;
+    }
+    return elemento;
+  },
+
+  rotuloDisciplina(id) {
+    const disciplina = this.grafo.obterDisciplina(id);
+    if (!disciplina) {
+      return `Disciplina ${id}`;
+    }
+    return disciplina.codigo
+      ? `${disciplina.nome} (${disciplina.codigo})`
+      : disciplina.nome;
+  },
+
+  definirStatusAlgoritmo(texto, tipo = "") {
+    this.statusAlgoritmo.textContent = texto;
+    this.statusAlgoritmo.className = "badge";
+    if (tipo === "sucesso") {
+      this.statusAlgoritmo.classList.add("badge-sucesso");
+    } else if (tipo === "erro") {
+      this.statusAlgoritmo.classList.add("badge-erro");
+    }
+  },
+
+  limparResultadoAlgoritmos() {
+    const texto = this.grafo.listarDisciplinas().length > 0
+      ? "Execute um algoritmo para visualizar o resultado."
+      : "Cadastre disciplinas e pré-requisitos para executar os algoritmos.";
+    this.resultadoAlgoritmos.replaceChildren(
+      this.criarElemento("p", "empty-state", texto)
+    );
+    this.definirStatusAlgoritmo("Aguardando");
+  },
+
+  atualizarOpcoesAlgoritmo() {
+    const disciplinas = this.grafo.listarDisciplinas();
+    const selecionado = this.seletorAlgoritmo.value;
+    const textoInicial = disciplinas.length > 0
+      ? "Selecione a disciplina"
+      : "Cadastre disciplinas primeiro";
+
+    this.preencherSeletor(
+      this.seletorAlgoritmo,
+      textoInicial,
+      disciplinas,
+      selecionado
+    );
+    this.seletorAlgoritmo.disabled = disciplinas.length === 0;
+    this.botaoTopologica.disabled = disciplinas.length === 0;
+    this.botaoScc.disabled = disciplinas.length === 0;
+    this.atualizarBotoesAlgoritmo();
+  },
+
+  atualizarBotoesAlgoritmo() {
+    const temOrigem = Boolean(this.seletorAlgoritmo.value);
+    this.botaoBfs.disabled = !temOrigem;
+    this.botaoDfs.disabled = !temOrigem;
+  },
+
+  obterOrigemAlgoritmo() {
+    const id = Number(this.seletorAlgoritmo.value);
+    if (!Number.isSafeInteger(id) || id < 1) {
+      this.mostrarErroAlgoritmo(
+        "Selecione uma disciplina de origem para executar este algoritmo."
+      );
+      return null;
+    }
+    return id;
+  },
+
+  mostrarErroAlgoritmo(mensagem) {
+    this.definirStatusAlgoritmo("Erro", "erro");
+    this.resultadoAlgoritmos.replaceChildren(
+      this.criarElemento("p", "alerta alerta-erro", mensagem)
+    );
+  },
+
+  executarBfs() {
+    const origem = this.obterOrigemAlgoritmo();
+    if (origem === null) {
+      return;
+    }
+
+    try {
+      const resultado = Algoritmos.buscaEmLargura(this.grafo, origem);
+      this.renderizarResultadoBfs(resultado);
+
+      const total = resultado.ordem.length - 1;
+      const texto = total === 0
+        ? "BFS · sem dependentes"
+        : total === 1
+          ? "BFS · 1 alcançável"
+          : `BFS · ${total} alcançáveis`;
+      this.definirStatusAlgoritmo(texto, "sucesso");
+    } catch (erro) {
+      this.mostrarErroAlgoritmo(erro.message);
+    }
+  },
+
+  executarDfs() {
+    const origem = this.obterOrigemAlgoritmo();
+    if (origem === null) {
+      return;
+    }
+
+    try {
+      const resultado = Algoritmos.buscaEmProfundidade(this.grafo, origem);
+      this.renderizarResultadoDfs(resultado);
+
+      const total = resultado.ordem.length - 1;
+      const texto = total === 0
+        ? "DFS · sem pré-requisitos"
+        : total === 1
+          ? "DFS · 1 pré-requisito"
+          : `DFS · ${total} pré-requisitos`;
+      this.definirStatusAlgoritmo(texto, "sucesso");
+    } catch (erro) {
+      this.mostrarErroAlgoritmo(erro.message);
+    }
+  },
+
+  executarOrdenacaoTopologica() {
+    if (this.grafo.listarDisciplinas().length === 0) {
+      this.mostrarErroAlgoritmo(
+        "Cadastre disciplinas antes de executar a ordenação topológica."
+      );
+      return;
+    }
+
+    try {
+      const resultado = Algoritmos.ordenacaoTopologica(this.grafo);
+
+      if (resultado.possivel) {
+        this.renderizarResultadoTopologico(resultado);
+        this.definirStatusAlgoritmo(
+          `Topológica · ${resultado.ordem.length} disciplinas`,
+          "sucesso"
+        );
+      } else {
+        const scc = Algoritmos.componentesFortementeConexas(this.grafo);
+        this.renderizarResultadoTopologico(resultado, scc);
+        this.definirStatusAlgoritmo("Ciclo detectado", "erro");
+      }
+    } catch (erro) {
+      this.mostrarErroAlgoritmo(erro.message);
+    }
+  },
+
+  executarScc() {
+    if (this.grafo.listarDisciplinas().length === 0) {
+      this.mostrarErroAlgoritmo(
+        "Cadastre disciplinas antes de detectar dependências circulares."
+      );
+      return;
+    }
+
+    try {
+      const resultado = Algoritmos.componentesFortementeConexas(this.grafo);
+      const total = resultado.ciclos.length;
+
+      if (total > 0) {
+        this.definirStatusAlgoritmo(
+          total === 1 ? "SCC · 1 ciclo" : `SCC · ${total} ciclos`,
+          "erro"
+        );
+      } else {
+        this.definirStatusAlgoritmo("SCC · sem ciclos", "sucesso");
+      }
+
+      this.renderizarResultadoScc(resultado);
+    } catch (erro) {
+      this.mostrarErroAlgoritmo(erro.message);
+    }
+  },
+
+  renderizarResultadoBfs(resultado) {
+    const disciplina = this.grafo.obterDisciplina(resultado.origem);
+    const total = resultado.ordem.length - 1;
+    const fragmento = document.createDocumentFragment();
+
+    fragmento.append(
+      this.criarElemento(
+        "h3",
+        "resultado-titulo",
+        `BFS a partir de ${disciplina ? disciplina.nome : resultado.origem}`
+      )
+    );
+
+    if (total === 0) {
+      fragmento.append(
+        this.criarElemento(
+          "p",
+          "alerta alerta-info",
+          "Nenhuma disciplina depende direta ou indiretamente desta disciplina."
+        )
+      );
+    } else {
+      fragmento.append(
+        this.criarElemento(
+          "p",
+          "resultado-descricao",
+          total === 1
+            ? "1 disciplina é alcançável a partir desta origem, seguindo as setas de dependência."
+            : `${total} disciplinas são alcançáveis a partir desta origem, seguindo as setas de dependência.`
+        )
+      );
+
+      for (let nivel = 1; nivel < resultado.niveis.length; nivel += 1) {
+        const grupo = this.criarElemento("div", "resultado-grupo");
+        grupo.append(
+          this.criarElemento(
+            "span",
+            "resultado-rotulo",
+            nivel === 1
+              ? "Nível 1 · dependência direta"
+              : `Nível ${nivel} · dependência indireta`
+          )
+        );
+
+        const lista = this.criarElemento("ul", "chips");
+        for (const id of resultado.niveis[nivel]) {
+          lista.append(
+            this.criarElemento("li", "chip", this.rotuloDisciplina(id))
+          );
+        }
+
+        grupo.append(lista);
+        fragmento.append(grupo);
+      }
+    }
+
+    this.resultadoAlgoritmos.replaceChildren(fragmento);
+  },
+
+  renderizarResultadoDfs(resultado) {
+    const disciplina = this.grafo.obterDisciplina(resultado.origem);
+    const total = resultado.ordem.length - 1;
+    const fragmento = document.createDocumentFragment();
+
+    fragmento.append(
+      this.criarElemento(
+        "h3",
+        "resultado-titulo",
+        `DFS a partir de ${disciplina ? disciplina.nome : resultado.origem}`
+      )
+    );
+
+    if (total === 0) {
+      fragmento.append(
+        this.criarElemento(
+          "p",
+          "alerta alerta-info",
+          "Esta disciplina não possui pré-requisitos cadastrados, diretos ou indiretos."
+        )
+      );
+    } else {
+      fragmento.append(
+        this.criarElemento(
+          "p",
+          "resultado-descricao",
+          total === 1
+            ? "1 pré-requisito foi alcançado, na ordem em que a busca em profundidade o visitou."
+            : `${total} pré-requisitos foram alcançados, na ordem em que a busca em profundidade os visitou.`
+        )
+      );
+
+      const lista = this.criarElemento("ol", "resultado-sequencia");
+      for (let indice = 1; indice < resultado.ordem.length; indice += 1) {
+        const id = resultado.ordem[indice];
+        const pai = resultado.pais.get(id);
+        const item = this.criarElemento("li", "resultado-item");
+        const conteudo = this.criarElemento("div", "resultado-conteudo");
+
+        conteudo.append(
+          this.criarElemento("span", "resultado-nome", this.rotuloDisciplina(id))
+        );
+
+        if (pai !== null && pai !== undefined) {
+          conteudo.append(
+            this.criarElemento(
+              "span",
+              "resultado-meta",
+              resultado.direcao === "prerequisitos"
+                ? `Pré-requisito de ${this.rotuloDisciplina(pai)}`
+                : `Dependente de ${this.rotuloDisciplina(pai)}`
+            )
+          );
+        }
+
+        item.append(
+          this.criarElemento("span", "resultado-posicao", String(indice)),
+          conteudo
+        );
+        lista.append(item);
+      }
+
+      fragmento.append(lista);
+    }
+
+    this.resultadoAlgoritmos.replaceChildren(fragmento);
+  },
+
+  renderizarResultadoTopologico(resultado, scc = null) {
+    const fragmento = document.createDocumentFragment();
+
+    if (resultado.possivel) {
+      fragmento.append(
+        this.criarElemento("h3", "resultado-titulo", "Ordenação topológica")
+      );
+      fragmento.append(
+        this.criarElemento(
+          "p",
+          "resultado-descricao",
+          `Sequência válida para cursar as ${resultado.ordem.length} disciplinas: cada pré-requisito aparece antes das disciplinas que dependem dele.`
+        )
+      );
+
+      const lista = this.criarElemento("ol", "resultado-sequencia");
+      resultado.ordem.forEach((id, indice) => {
+        const item = this.criarElemento("li", "resultado-item");
+        const conteudo = this.criarElemento("div", "resultado-conteudo");
+        const disciplina = this.grafo.obterDisciplina(id);
+
+        conteudo.append(
+          this.criarElemento("span", "resultado-nome", this.rotuloDisciplina(id))
+        );
+        if (disciplina && disciplina.periodo) {
+          conteudo.append(
+            this.criarElemento(
+              "span",
+              "resultado-meta",
+              `Período sugerido no cadastro: ${disciplina.periodo}º`
+            )
+          );
+        }
+
+        item.append(
+          this.criarElemento("span", "resultado-posicao", String(indice + 1)),
+          conteudo
+        );
+        lista.append(item);
+      });
+
+      fragmento.append(lista);
+    } else {
+      const ciclos = scc ? scc.ciclos : [];
+      fragmento.append(
+        this.criarElemento(
+          "h3",
+          "resultado-titulo",
+          "Não foi possível gerar uma sequência válida"
+        )
+      );
+      fragmento.append(
+        this.criarElemento(
+          "p",
+          "resultado-descricao",
+          "A ordenação topológica só existe em grafos acíclicos. Remova uma das dependências dos ciclos abaixo para liberar a sequência curricular; disciplinas que dependem deles também ficam bloqueadas."
+        )
+      );
+
+      if (ciclos.length > 0) {
+        ciclos.forEach((ids, indice) => {
+          const alerta = this.criarElemento("div", "alerta alerta-erro");
+          alerta.append(
+            this.criarElemento("strong", "alerta-titulo", `Ciclo ${indice + 1}`)
+          );
+          const lista = this.criarElemento("ul", "chips");
+          for (const id of ids) {
+            lista.append(
+              this.criarElemento("li", "chip chip-ciclo", this.rotuloDisciplina(id))
+            );
+          }
+          alerta.append(lista);
+          fragmento.append(alerta);
+        });
+      } else if (resultado.restantes.length > 0) {
+        const lista = this.criarElemento("ul", "chips");
+        for (const id of resultado.restantes) {
+          lista.append(
+            this.criarElemento("li", "chip chip-ciclo", this.rotuloDisciplina(id))
+          );
+        }
+        fragmento.append(lista);
+      }
+    }
+
+    this.resultadoAlgoritmos.replaceChildren(fragmento);
+  },
+
+  renderizarResultadoScc(resultado) {
+    const totalCiclos = resultado.ciclos.length;
+    const fragmento = document.createDocumentFragment();
+
+    fragmento.append(
+      this.criarElemento(
+        "h3",
+        "resultado-titulo",
+        totalCiclos === 0
+          ? "Nenhum ciclo de pré-requisitos"
+          : totalCiclos === 1
+            ? "1 ciclo de pré-requisitos encontrado"
+            : `${totalCiclos} ciclos de pré-requisitos encontrados`
+      )
+    );
+
+    if (totalCiclos === 0) {
+      fragmento.append(
+        this.criarElemento(
+          "p",
+          "alerta alerta-info",
+          `A grade atual é acíclica. As ${resultado.componentes.length} componentes fortemente conexas têm apenas uma disciplina cada, então a ordenação topológica é possível.`
+        )
+      );
+    } else {
+      fragmento.append(
+        this.criarElemento(
+          "p",
+          "resultado-descricao",
+          "Disciplinas que dependem umas das outras formam componentes fortemente conexas com ciclo. Remova uma das dependências para eliminar cada dependência circular."
+        )
+      );
+
+      resultado.ciclos.forEach((ids, indice) => {
+        const alerta = this.criarElemento("div", "alerta alerta-erro");
+        alerta.append(
+          this.criarElemento("strong", "alerta-titulo", `Componente ${indice + 1}`)
+        );
+        const lista = this.criarElemento("ul", "chips");
+        for (const id of ids) {
+          lista.append(
+            this.criarElemento("li", "chip chip-ciclo", this.rotuloDisciplina(id))
+          );
+        }
+        alerta.append(lista);
+        fragmento.append(alerta);
+      });
+    }
+
+    this.resultadoAlgoritmos.replaceChildren(fragmento);
+  },
+
+  renderizarImpacto() {
+    this.listaImpacto.replaceChildren();
+    const itens = Algoritmos
+      .identificarPreRequisitosImpacto(this.grafo)
+      .filter((item) => item.diretos >= 2);
+
+    if (itens.length === 0) {
+      this.listaImpacto.append(
+        this.criarElemento(
+          "p",
+          "empty-state",
+          "Nenhuma disciplina é pré-requisito direto de duas ou mais outras."
+        )
+      );
+      return;
+    }
+
+    const lista = this.criarElemento("ul", "impacto-itens");
+    for (const item of itens) {
+      const elemento = this.criarElemento("li", "impacto-item");
+      const informacoes = this.criarElemento("div", "impacto-info");
+
+      informacoes.append(
+        this.criarElemento("span", "impacto-nome", this.rotuloDisciplina(item.id)),
+        this.criarElemento(
+          "span",
+          "impacto-meta",
+          `${item.diretos} dependentes diretos · ${item.alcancaveis} alcançáveis no total`
+        )
+      );
+
+      elemento.append(
+        informacoes,
+        this.criarElemento("span", "impacto-contagem", String(item.diretos))
+      );
+      lista.append(elemento);
+    }
+
+    this.listaImpacto.append(lista);
   },
 
   renderizarGrafo() {

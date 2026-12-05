@@ -1,5 +1,16 @@
 "use strict";
 
+function criarDestaqueGrafo() {
+  return {
+    origemId: null,
+    nos: new Set(),
+    arestas: new Set(),
+    nosCiclo: new Set(),
+    arestasCiclo: new Set(),
+    ordem: null
+  };
+}
+
 const DisciplinaUI = {
   form: document.getElementById("disciplina-form"),
   grafo: new Grafo(),
@@ -24,6 +35,7 @@ const DisciplinaUI = {
   statusAlgoritmo: document.getElementById("algoritmo-status"),
   resultadoAlgoritmos: document.getElementById("resultado-algoritmos"),
   listaImpacto: document.getElementById("lista-impacto"),
+  destaqueGrafo: criarDestaqueGrafo(),
   chavePersistencia: "g11-grafos-eda2:estado",
   persistenciaAtiva: true,
   erroPersistencia: "",
@@ -336,6 +348,7 @@ const DisciplinaUI = {
     const disciplinas = this.grafo.listarDisciplinas();
     this.contador.textContent = String(disciplinas.length);
     this.lista.replaceChildren();
+    this.limparDestaque();
     this.limparResultadoAlgoritmos();
     this.atualizarOpcoesPreRequisitos();
     this.atualizarOpcoesAlgoritmo();
@@ -354,6 +367,14 @@ const DisciplinaUI = {
     for (const disciplina of disciplinas) {
       this.lista.append(this.criarItemDisciplina(disciplina));
     }
+  },
+
+  limparDestaque() {
+    this.destaqueGrafo = criarDestaqueGrafo();
+  },
+
+  chaveAresta(idOrigem, idDestino) {
+    return `${idOrigem}->${idDestino}`;
   },
 
   criarElemento(tag, classe = "", texto = "") {
@@ -389,7 +410,7 @@ const DisciplinaUI = {
 
   limparResultadoAlgoritmos() {
     const texto = this.grafo.listarDisciplinas().length > 0
-      ? "Execute um algoritmo para visualizar o resultado."
+      ? "Execute um algoritmo para visualizar o resultado e destacá-lo no grafo."
       : "Cadastre disciplinas e pré-requisitos para executar os algoritmos.";
     this.resultadoAlgoritmos.replaceChildren(
       this.criarElemento("p", "empty-state", texto)
@@ -448,6 +469,15 @@ const DisciplinaUI = {
 
     try {
       const resultado = Algoritmos.buscaEmLargura(this.grafo, origem);
+      const destaque = criarDestaqueGrafo();
+      destaque.origemId = origem;
+      destaque.nos = new Set(resultado.ordem);
+      destaque.arestas = new Set(
+        resultado.arestasArvore.map(([de, para]) => this.chaveAresta(de, para))
+      );
+
+      this.destaqueGrafo = destaque;
+      this.renderizarGrafo();
       this.renderizarResultadoBfs(resultado);
 
       const total = resultado.ordem.length - 1;
@@ -470,6 +500,19 @@ const DisciplinaUI = {
 
     try {
       const resultado = Algoritmos.buscaEmProfundidade(this.grafo, origem);
+      const destaque = criarDestaqueGrafo();
+      destaque.origemId = origem;
+      destaque.nos = new Set(resultado.ordem);
+      destaque.arestas = new Set(
+        resultado.arestasArvore.map(([de, para]) => (
+          resultado.direcao === "prerequisitos"
+            ? this.chaveAresta(para, de)
+            : this.chaveAresta(de, para)
+        ))
+      );
+
+      this.destaqueGrafo = destaque;
+      this.renderizarGrafo();
       this.renderizarResultadoDfs(resultado);
 
       const total = resultado.ordem.length - 1;
@@ -496,6 +539,11 @@ const DisciplinaUI = {
       const resultado = Algoritmos.ordenacaoTopologica(this.grafo);
 
       if (resultado.possivel) {
+        const destaque = criarDestaqueGrafo();
+        destaque.ordem = new Map(
+          resultado.ordem.map((id, indice) => [id, indice + 1])
+        );
+        this.destaqueGrafo = destaque;
         this.renderizarResultadoTopologico(resultado);
         this.definirStatusAlgoritmo(
           `Topológica · ${resultado.ordem.length} disciplinas`,
@@ -503,9 +551,12 @@ const DisciplinaUI = {
         );
       } else {
         const scc = Algoritmos.componentesFortementeConexas(this.grafo);
+        this.destaqueGrafo = this.criarDestaqueCiclos(scc.ciclos);
         this.renderizarResultadoTopologico(resultado, scc);
         this.definirStatusAlgoritmo("Ciclo detectado", "erro");
       }
+
+      this.renderizarGrafo();
     } catch (erro) {
       this.mostrarErroAlgoritmo(erro.message);
     }
@@ -524,18 +575,49 @@ const DisciplinaUI = {
       const total = resultado.ciclos.length;
 
       if (total > 0) {
+        this.destaqueGrafo = this.criarDestaqueCiclos(resultado.ciclos);
         this.definirStatusAlgoritmo(
           total === 1 ? "SCC · 1 ciclo" : `SCC · ${total} ciclos`,
           "erro"
         );
       } else {
+        this.limparDestaque();
         this.definirStatusAlgoritmo("SCC · sem ciclos", "sucesso");
       }
 
+      this.renderizarGrafo();
       this.renderizarResultadoScc(resultado);
     } catch (erro) {
       this.mostrarErroAlgoritmo(erro.message);
     }
+  },
+
+  criarDestaqueCiclos(ciclos) {
+    const destaque = criarDestaqueGrafo();
+    const componentePorId = new Map();
+
+    ciclos.forEach((ids, indice) => {
+      for (const id of ids) {
+        componentePorId.set(id, indice);
+        destaque.nosCiclo.add(id);
+      }
+    });
+
+    const listaAdjacencia = this.grafo.obterListaAdjacencia();
+    for (const [idOrigem, dependentes] of listaAdjacencia) {
+      const componenteOrigem = componentePorId.get(idOrigem);
+      if (componenteOrigem === undefined) {
+        continue;
+      }
+
+      for (const idDestino of dependentes) {
+        if (componentePorId.get(idDestino) === componenteOrigem) {
+          destaque.arestasCiclo.add(this.chaveAresta(idOrigem, idDestino));
+        }
+      }
+    }
+
+    return destaque;
   },
 
   renderizarResultadoBfs(resultado) {
@@ -861,11 +943,11 @@ const DisciplinaUI = {
     const namespace = "http://www.w3.org/2000/svg";
     const larguraNo = 184;
     const alturaNo = 92;
-    const tamanho = Math.max(620, disciplinas.length * 205);
-    const centro = tamanho / 2;
     const raio = disciplinas.length === 1
       ? 0
-      : centro - larguraNo / 2 - 36;
+      : Math.max(280, (disciplinas.length * 260) / (2 * Math.PI));
+    const tamanho = Math.max(620, Math.ceil(raio * 2 + larguraNo + 64));
+    const centro = tamanho / 2;
     const posicoes = new Map();
 
     disciplinas.forEach((disciplina, indice) => {
@@ -895,19 +977,27 @@ const DisciplinaUI = {
     svg.append(titulo, descricao);
 
     const defs = document.createElementNS(namespace, "defs");
-    const marcador = document.createElementNS(namespace, "marker");
-    marcador.setAttribute("id", "seta-grafo");
-    marcador.setAttribute("viewBox", "0 0 10 10");
-    marcador.setAttribute("refX", "9");
-    marcador.setAttribute("refY", "5");
-    marcador.setAttribute("markerWidth", "8");
-    marcador.setAttribute("markerHeight", "8");
-    marcador.setAttribute("orient", "auto-start-reverse");
-    const ponta = document.createElementNS(namespace, "path");
-    ponta.setAttribute("d", "M 0 0 L 10 5 L 0 10 z");
-    ponta.setAttribute("class", "grafo-seta");
-    marcador.append(ponta);
-    defs.append(marcador);
+    const marcadores = [
+      ["seta-grafo", "grafo-seta"],
+      ["seta-destaque", "grafo-seta-destaque"],
+      ["seta-ciclo", "grafo-seta-ciclo"]
+    ];
+
+    for (const [id, classe] of marcadores) {
+      const marcador = document.createElementNS(namespace, "marker");
+      marcador.setAttribute("id", id);
+      marcador.setAttribute("viewBox", "0 0 10 10");
+      marcador.setAttribute("refX", "9");
+      marcador.setAttribute("refY", "5");
+      marcador.setAttribute("markerWidth", "8");
+      marcador.setAttribute("markerHeight", "8");
+      marcador.setAttribute("orient", "auto-start-reverse");
+      const ponta = document.createElementNS(namespace, "path");
+      ponta.setAttribute("d", "M 0 0 L 10 5 L 0 10 z");
+      ponta.setAttribute("class", classe);
+      marcador.append(ponta);
+      defs.append(marcador);
+    }
     svg.append(defs);
 
     const listaAdjacencia = this.grafo.obterListaAdjacencia();
@@ -921,13 +1011,32 @@ const DisciplinaUI = {
           Math.abs(diferencaX) / (larguraNo / 2),
           Math.abs(diferencaY) / (alturaNo / 2)
         );
+        const chave = this.chaveAresta(idOrigem, idDestino);
+        const destacada = this.destaqueGrafo.arestas.has(chave);
+        const ciclo = this.destaqueGrafo.arestasCiclo.has(chave);
+        const classes = ["grafo-aresta"];
+
+        if (destacada) {
+          classes.push("grafo-aresta-destaque");
+        }
+        if (ciclo) {
+          classes.push("grafo-aresta-ciclo");
+        }
+
         const aresta = document.createElementNS(namespace, "line");
         aresta.setAttribute("x1", String(origem.x + diferencaX * fator));
         aresta.setAttribute("y1", String(origem.y + diferencaY * fator));
         aresta.setAttribute("x2", String(destino.x - diferencaX * fator));
         aresta.setAttribute("y2", String(destino.y - diferencaY * fator));
-        aresta.setAttribute("class", "grafo-aresta");
-        aresta.setAttribute("marker-end", "url(#seta-grafo)");
+        aresta.setAttribute("class", classes.join(" "));
+        aresta.setAttribute(
+          "marker-end",
+          ciclo
+            ? "url(#seta-ciclo)"
+            : destacada
+              ? "url(#seta-destaque)"
+              : "url(#seta-grafo)"
+        );
         svg.append(aresta);
       }
     }
@@ -935,10 +1044,27 @@ const DisciplinaUI = {
     for (const disciplina of disciplinas) {
       const posicao = posicoes.get(disciplina.id);
       const no = document.createElementNS(namespace, "g");
-      no.setAttribute("class", "grafo-no");
+      const classesNo = ["grafo-no"];
+      const posicaoTopologica = this.destaqueGrafo.ordem
+        ? this.destaqueGrafo.ordem.get(disciplina.id)
+        : null;
+
+      if (this.destaqueGrafo.nosCiclo.has(disciplina.id)) {
+        classesNo.push("grafo-no-ciclo");
+      } else if (this.destaqueGrafo.origemId === disciplina.id) {
+        classesNo.push("grafo-no-origem");
+      } else if (this.destaqueGrafo.nos.has(disciplina.id)) {
+        classesNo.push("grafo-no-destaque");
+      }
+
+      no.setAttribute("class", classesNo.join(" "));
       no.setAttribute(
         "aria-label",
-        `${disciplina.nome}${disciplina.codigo ? `, ${disciplina.codigo}` : ""}`
+        [
+          disciplina.nome,
+          disciplina.codigo,
+          posicaoTopologica ? `${posicaoTopologica}º na ordem topológica` : ""
+        ].filter(Boolean).join(", ")
       );
 
       const retangulo = document.createElementNS(namespace, "rect");
@@ -948,6 +1074,22 @@ const DisciplinaUI = {
       retangulo.setAttribute("height", String(alturaNo));
       retangulo.setAttribute("rx", "14");
       no.append(retangulo);
+
+      if (posicaoTopologica) {
+        const fundoOrdem = document.createElementNS(namespace, "circle");
+        fundoOrdem.setAttribute("cx", String(posicao.x - larguraNo / 2 + 18));
+        fundoOrdem.setAttribute("cy", String(posicao.y - alturaNo / 2 + 18));
+        fundoOrdem.setAttribute("r", "12");
+        fundoOrdem.setAttribute("class", "grafo-ordem-fundo");
+
+        const textoOrdem = document.createElementNS(namespace, "text");
+        textoOrdem.setAttribute("x", String(posicao.x - larguraNo / 2 + 18));
+        textoOrdem.setAttribute("y", String(posicao.y - alturaNo / 2 + 22));
+        textoOrdem.setAttribute("text-anchor", "middle");
+        textoOrdem.setAttribute("class", "grafo-ordem-texto");
+        textoOrdem.textContent = String(posicaoTopologica);
+        no.append(fundoOrdem, textoOrdem);
+      }
 
       const rotulo = document.createElementNS(namespace, "text");
       rotulo.setAttribute("x", String(posicao.x));

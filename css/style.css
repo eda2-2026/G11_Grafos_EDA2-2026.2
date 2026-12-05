@@ -282,6 +282,58 @@ button:disabled {
   font-size: 0.9rem;
 }
 
+.grafo-legenda-cores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  color: #475569;
+  font-size: 0.82rem;
+  list-style: none;
+}
+
+.grafo-legenda-cores li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legenda-cor {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid #6366f1;
+  border-radius: 4px;
+  background: #eef2ff;
+}
+
+.legenda-origem {
+  border-color: #ca8a04;
+  background: #fef9c3;
+}
+
+.legenda-destaque {
+  border-color: #16a34a;
+  background: #dcfce7;
+}
+
+.legenda-ciclo {
+  border-color: #dc2626;
+  background: #fee2e2;
+}
+
+.legenda-badge {
+  display: grid;
+  width: 1rem;
+  height: 1rem;
+  place-items: center;
+  border-radius: 999px;
+  background: #4f46e5;
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 700;
+}
+
 .grafo-vazio {
   min-height: 320px;
   display: grid;
@@ -293,7 +345,9 @@ button:disabled {
 
 .grafo-container svg {
   display: block;
-  max-width: none;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
 }
 
 .grafo-aresta {
@@ -321,6 +375,52 @@ button:disabled {
   fill: #475569;
   font-size: 11px;
   font-weight: 400;
+}
+
+.grafo-no-destaque rect {
+  fill: #dcfce7;
+  stroke: #16a34a;
+}
+
+.grafo-no-origem rect {
+  fill: #fef9c3;
+  stroke: #ca8a04;
+}
+
+.grafo-no-ciclo rect {
+  fill: #fee2e2;
+  stroke: #dc2626;
+}
+
+.grafo-aresta-destaque {
+  stroke: #16a34a;
+  stroke-width: 3.5;
+}
+
+.grafo-aresta-ciclo {
+  stroke: #dc2626;
+  stroke-width: 3.5;
+  stroke-dasharray: 6 4;
+}
+
+.grafo-seta-destaque {
+  fill: #16a34a;
+}
+
+.grafo-seta-ciclo {
+  fill: #dc2626;
+}
+
+.grafo-ordem-fundo {
+  fill: #4f46e5;
+  stroke: #ffffff;
+  stroke-width: 1.5;
+}
+
+.grafo-ordem-texto {
+  fill: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
 }
 
 .panel-algoritmos {

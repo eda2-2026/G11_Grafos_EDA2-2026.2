@@ -19,7 +19,7 @@ Acesse [aqui](https://eda2-2026.github.io/G11_Grafos_EDA2-2026.2/).
 
 ## Vídeo
 
-Assista à apresentação [aqui](https://youtu.be/).
+Assista à apresentação [aqui](https://youtu.be/OwPOyTMp3Ik).
 
 ## Funcionalidades
 
